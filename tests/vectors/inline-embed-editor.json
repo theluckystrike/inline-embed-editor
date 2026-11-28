@@ -1,0 +1,292 @@
+{
+ "slug": "inline-embed-editor",
+ "module": "inline-embed-editor/src/engine",
+ "function": "runGoldenCase",
+ "cases": [
+  {
+   "name": "Parses note, heading, nested heading, block, and Markdown note embeds while skipping frontmatter, code blocks, inline code, and attachments",
+   "args": [
+    {
+     "action": "parse",
+     "text": "---\ntitle: Master\nembed: ![[IgnoredFrontmatter]]\n---\n# Master\n\n![[Overview]]\n![[Architecture#Storage#Index|Storage index]]\n![[Milestones#^ship-date]]\n![Summary](Summary.md#Key%20Points)\n`![[InlineCode]]`\n![[diagram.png|400]]\n![[spec.pdf#page=2]]\n```markdown\n![[FencedEmbed]]\n```\n"
+    }
+   ],
+   "expected": [
+    {
+     "raw": "![[Overview]]",
+     "target": "Overview",
+     "kind": "note",
+     "headingPath": [],
+     "blockId": null,
+     "alias": null,
+     "line": 6
+    },
+    {
+     "raw": "![[Architecture#Storage#Index|Storage index]]",
+     "target": "Architecture",
+     "kind": "heading",
+     "headingPath": [
+      "Storage",
+      "Index"
+     ],
+     "blockId": null,
+     "alias": "Storage index",
+     "line": 7
+    },
+    {
+     "raw": "![[Milestones#^ship-date]]",
+     "target": "Milestones",
+     "kind": "block",
+     "headingPath": [],
+     "blockId": "ship-date",
+     "alias": null,
+     "line": 8
+    },
+    {
+     "raw": "![Summary](Summary.md#Key%20Points)",
+     "target": "Summary.md",
+     "kind": "heading",
+     "headingPath": [
+      "Key Points"
+     ],
+     "blockId": null,
+     "alias": "Summary",
+     "line": 9
+    }
+   ]
+  },
+  {
+   "name": "Edits a heading section without altering frontmatter, sibling headings, or fenced headings",
+   "args": [
+    {
+     "action": "edit",
+     "source": "---\nowner: team\n---\n# Intro\nKeep intro.\n\n## Architecture\nOld details.\n```md\n## Not a real heading\n```\nMore details.\n\n## Next\nKeep next.\n",
+     "embed": {
+      "kind": "heading",
+      "headingPath": [
+       "Architecture"
+      ],
+      "blockId": null
+     },
+     "editedText": "## Architecture\nUpdated details.\n```md\n## Not a real heading\n```\nMore details.",
+     "diffContextLines": 1
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "status": "applied",
+    "changed": true,
+    "nextSource": "---\nowner: team\n---\n# Intro\nKeep intro.\n\n## Architecture\nUpdated details.\n```md\n## Not a real heading\n```\nMore details.\n\n## Next\nKeep next.\n",
+    "boundaryWarnings": [],
+    "diffRows": [
+     {
+      "leftLineNumber": 1,
+      "leftText": "## Architecture",
+      "rightLineNumber": 1,
+      "rightText": "## Architecture",
+      "kind": "context"
+     },
+     {
+      "leftLineNumber": 2,
+      "leftText": "Old details.",
+      "rightLineNumber": 2,
+      "rightText": "Updated details.",
+      "kind": "modified"
+     },
+     {
+      "leftLineNumber": 3,
+      "leftText": "```md",
+      "rightLineNumber": 3,
+      "rightText": "```md",
+      "kind": "context"
+     }
+    ]
+   }
+  },
+  {
+   "name": "Edits a block embed and automatically preserves its ^block-id anchor when omitted",
+   "args": [
+    {
+     "action": "edit",
+     "source": "# Milestones\n\nTarget ship date is November 28. ^ship-date\n\nFollow-up notes stay untouched.\n",
+     "embed": {
+      "kind": "block",
+      "headingPath": [],
+      "blockId": "ship-date"
+     },
+     "editedText": "Target ship date is December 2.",
+     "options": {
+      "preserveBoundaries": true
+     },
+     "diffContextLines": 1
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "status": "applied",
+    "changed": true,
+    "nextSource": "# Milestones\n\nTarget ship date is December 2. ^ship-date\n\nFollow-up notes stay untouched.\n",
+    "boundaryWarnings": [
+     "Preserved block anchor ^ship-date so the embed link stays valid."
+    ],
+    "diffRows": [
+     {
+      "leftLineNumber": 1,
+      "leftText": "Target ship date is November 28. ^ship-date",
+      "rightLineNumber": 1,
+      "rightText": "Target ship date is December 2. ^ship-date",
+      "kind": "modified"
+     }
+    ]
+   }
+  },
+  {
+   "name": "Detects external conflict when target slice changed before save",
+   "args": [
+    {
+     "action": "edit",
+     "source": "# Notes\n\nOriginal line. ^p1\n",
+     "currentSource": "# Notes\n\nExternally updated line. ^p1\n",
+     "embed": {
+      "kind": "block",
+      "headingPath": [],
+      "blockId": "p1"
+     },
+     "editedText": "My local edit. ^p1"
+    }
+   ],
+   "expected": {
+    "ok": false,
+    "status": "conflict",
+    "error": "Source content changed externally since the editor opened."
+   }
+  },
+  {
+   "name": "Full-note edit preserves CRLF line endings",
+   "args": [
+    {
+     "action": "edit",
+     "source": "# Title\r\nLine one\r\n",
+     "embed": {
+      "kind": "note",
+      "headingPath": [],
+      "blockId": null
+     },
+     "editedText": "# Title\nLine one updated\n",
+     "diffContextLines": 1
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "status": "applied",
+    "changed": true,
+    "nextSource": "# Title\r\nLine one updated\r\n",
+    "boundaryWarnings": [],
+    "diffRows": [
+     {
+      "leftLineNumber": 1,
+      "leftText": "# Title",
+      "rightLineNumber": 1,
+      "rightText": "# Title",
+      "kind": "context"
+     },
+     {
+      "leftLineNumber": 2,
+      "leftText": "Line one",
+      "rightLineNumber": 2,
+      "rightText": "Line one updated",
+      "kind": "modified"
+     },
+     {
+      "leftLineNumber": 3,
+      "leftText": "",
+      "rightLineNumber": 3,
+      "rightText": "",
+      "kind": "context"
+     }
+    ]
+   }
+  },
+  {
+   "name": "Extracts selected text to a new embedded note with optional block ID",
+   "args": [
+    {
+     "action": "extract",
+     "activeNoteText": "# Master\n\nReusable checklist paragraph.\n\nFooter.\n",
+     "selectionFrom": 10,
+     "selectionTo": 39,
+     "targetNoteName": "Shared/Checklist",
+     "blockId": "launch-check"
+    }
+   ],
+   "expected": {
+    "ok": true,
+    "targetPath": "Shared/Checklist.md",
+    "embedSyntax": "![[Shared/Checklist#^launch-check]]",
+    "newNoteContent": "Reusable checklist paragraph. ^launch-check\n",
+    "nextActiveNoteContent": "# Master\n\n![[Shared/Checklist#^launch-check]]\n\nFooter.\n"
+   }
+  },
+  {
+   "name": "Atomic undo restores untouched files and reports conflicts and missing files",
+   "args": [
+    {
+     "action": "undo",
+     "entry": {
+      "label": "Batch edit 3 files",
+      "timestamp": 1700000000000,
+      "files": [
+       {
+        "path": "Notes/Clean.md",
+        "beforeContent": "Old A\n",
+        "afterContent": "New A\n"
+       },
+       {
+        "path": "Notes/Conflict.md",
+        "beforeContent": "Old B\n",
+        "afterContent": "New B\n"
+       },
+       {
+        "path": "Notes/Missing.md",
+        "beforeContent": "Old C\n",
+        "afterContent": "New C\n"
+       }
+      ]
+     },
+     "currentVaultFiles": {
+      "Notes/Clean.md": "New A\n",
+      "Notes/Conflict.md": "New B plus external edit\n"
+     }
+    }
+   ],
+   "expected": {
+    "result": {
+     "label": "Batch edit 3 files",
+     "restored": 1,
+     "conflicts": 1,
+     "missing": 1,
+     "outcomes": [
+      {
+       "path": "Notes/Clean.md",
+       "status": "restored"
+      },
+      {
+       "path": "Notes/Conflict.md",
+       "status": "conflict",
+       "reason": "File was edited externally after the embed save."
+      },
+      {
+       "path": "Notes/Missing.md",
+       "status": "missing",
+       "reason": "File no longer exists in the vault."
+      }
+     ]
+    },
+    "nextVaultFiles": {
+     "Notes/Clean.md": "Old A\n",
+     "Notes/Conflict.md": "New B plus external edit\n"
+    }
+   }
+  }
+ ]
+}

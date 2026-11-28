@@ -1,0 +1,20 @@
+{
+	"id": "inline-embed-editor",
+	"name": "Inline Embed Editor",
+	"version": "1.0.0",
+	"changes": [],
+	"tip": "Open any note with ![[Note]], ![[Note#Heading]], or ![[Note#^block-id]] embeds and click Edit in place, or run \"Edit embedded note at cursor\" from the command palette.",
+	"thanks": "Hi, I am Michael, a solo developer in Poland. Inline Embed Editor is one of over 100 small plugins that I make. Thank you for trusting it with your notes.",
+	"related": [
+		{
+			"id": "embed-link-label",
+			"name": "Embed Link Label",
+			"blurb": "Keep textual filenames and links visible beside embedded images and PDFs in Live Preview."
+		},
+		{
+			"id": "embed-outline",
+			"name": "Embed Outline",
+			"blurb": "See the headings of embedded notes in one unified outline."
+		}
+	]
+}

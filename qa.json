@@ -1,0 +1,58 @@
+[
+	{
+		"feature": "inline-edit",
+		"caption": "Edit an embedded heading section in place without leaving the master document.",
+		"note": "Master Plan.md",
+		"commands": ["inline-embed-editor:edit-embed-at-cursor"],
+		"wait": 700
+	},
+	{
+		"feature": "conflict-guard",
+		"caption": "External conflict guard protects source notes from silent overwrites.",
+		"note": "Master Plan.md",
+		"commands": ["inline-embed-editor:pick-embed-to-edit"],
+		"wait": 700
+	},
+	{
+		"feature": "boundary-guard",
+		"caption": "Block embed editor preserves the block ID anchor automatically on save.",
+		"note": "Master Plan.md",
+		"commands": ["inline-embed-editor:edit-embed-at-cursor"],
+		"wait": 700
+	},
+	{
+		"feature": "batch-outline",
+		"caption": "Pro batch outline editor opens every embed in a master note sequentially.",
+		"note": "Master Plan.md",
+		"commands": ["inline-embed-editor:batch-edit-embeds"],
+		"wait": 700
+	},
+	{
+		"feature": "settings",
+		"caption": "Inline Embed Editor settings tab with inline button toggles, boundary guard, and Pro sign in.",
+		"note": "Master Plan.md",
+		"eval": "app.setting.open(); app.setting.openTabById('inline-embed-editor');",
+		"wait": 700,
+		"after": "app.setting.close();"
+	},
+	{
+		"feature": "walkthrough",
+		"caption": "Walkthrough opening an embedded section in place and previewing the batch outline.",
+		"frames": [
+			{
+				"note": "Master Plan.md",
+				"hold": 1000
+			},
+			{
+				"note": "Master Plan.md",
+				"commands": ["inline-embed-editor:edit-embed-at-cursor"],
+				"hold": 1400
+			},
+			{
+				"note": "Master Plan.md",
+				"commands": ["inline-embed-editor:batch-edit-embeds"],
+				"hold": 1400
+			}
+		]
+	}
+]
